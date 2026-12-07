@@ -1,0 +1,1572 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mind+ | AI Workflow Management</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #635bdb;
+    --light: #f2f1ff;
+    --bg: #f5f6fb;
+    --white: #ffffff;
+    --text: #17213b;
+    --muted: #77819a;
+    --border: #e7eaf3;
+    --green: #169b70;
+    --red: #d94b62;
+    --amber: #c88722;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+button, textarea, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    display: grid;
+    grid-template-columns: 255px 1fr;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 24px 17px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 8px 30px;
+}
+
+.logo {
+    background: linear-gradient(135deg, #8279f5, #5147c7);
+    color: white;
+    padding: 11px;
+    border-radius: 12px;
+    font-weight: 800;
+}
+
+.brand h2 {
+    margin: 0;
+    font-family: Manrope, sans-serif;
+}
+
+.brand small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.section-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: #9aa2b5;
+    padding: 12px 10px;
+}
+
+.nav-button {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 12px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.nav-button:hover,
+.nav-button.active {
+    background: var(--light);
+    color: var(--primary);
+}
+
+.history-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 8px 10px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+.history-list {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.history-item {
+    padding: 12px 10px;
+    margin-bottom: 5px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.history-item:hover,
+.history-item.selected {
+    background: var(--light);
+    border-color: #e5e2ff;
+}
+
+.history-title {
+    font-size: 12px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-date {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding: 15px 5px 0;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* MAIN CONTENT */
+
+.main {
+    padding: 32px clamp(18px, 4vw, 55px);
+    min-width: 0;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font: 800 32px Manrope, sans-serif;
+    margin: 7px 0;
+}
+
+.header p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.eyebrow {
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 23px;
+    box-shadow: 0 10px 30px rgba(31,42,82,.05);
+}
+
+.panel h2 {
+    font: 800 18px Manrope, sans-serif;
+    margin-top: 0;
+}
+
+.description {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.btn {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.primary {
+    background: var(--primary);
+    color: white;
+}
+
+.secondary {
+    background: var(--light);
+    color: var(--primary);
+}
+
+.danger {
+    background: #fff0f2;
+    color: var(--red);
+}
+
+.outline {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--muted);
+}
+
+/* CREATE WORKFLOW */
+
+.create-grid {
+    display: grid;
+    grid-template-columns: 1.4fr .8fr;
+    gap: 18px;
+    align-items: start;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    margin: 20px 0 9px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    resize: vertical;
+    outline: none;
+}
+
+textarea:focus,
+input:focus {
+    border-color: var(--primary);
+}
+
+.file-box {
+    border: 1px dashed #cfd4e4;
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.file-box input {
+    width: 100%;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.create-button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 15px;
+    font-size: 14px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.stat {
+    background: #f8f8fd;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+}
+
+.stat strong {
+    display: block;
+    font: 800 24px Manrope;
+}
+
+.stat span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.recent-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 25px 0 12px;
+}
+
+.recent-heading h3 {
+    font: 800 15px Manrope;
+}
+
+/* WORKFLOW TASK DASHBOARD */
+
+.workspace {
+    display: none;
+}
+
+.workspace.visible {
+    display: block;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.metric {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 16px;
+    border-radius: 13px;
+}
+
+.metric span {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.metric strong {
+    display: block;
+    font: 800 25px Manrope;
+    margin-top: 6px;
+}
+
+.progress-panel {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 19px;
+    border-radius: 14px;
+    margin-bottom: 17px;
+}
+
+.progress-heading {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.progress-track {
+    height: 9px;
+    background: #eeeef5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 13px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #635bdb, #9188ff);
+    transition: width .3s;
+}
+
+.workflow-info {
+    margin-bottom: 17px;
+}
+
+.workflow-info h2 {
+    overflow-wrap: anywhere;
+}
+
+.task-layout {
+    display: grid;
+    grid-template-columns: 275px 1fr;
+    gap: 17px;
+    align-items: start;
+}
+
+.task-sidebar {
+    padding: 17px;
+}
+
+.task-sidebar-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.task-sidebar-heading h3 {
+    font: 800 14px Manrope;
+    margin: 0;
+}
+
+.task-count {
+    background: var(--light);
+    color: var(--primary);
+    border-radius: 20px;
+    padding: 5px 8px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.task-button {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+    align-items: center;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: white;
+    padding: 12px 9px;
+    margin-bottom: 5px;
+}
+
+.task-button:hover,
+.task-button.active {
+    background: var(--light);
+    border-color: #e5e2ff;
+}
+
+.task-number {
+    background: #eff0f6;
+    width: 31px;
+    height: 31px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.task-button.active .task-number {
+    background: var(--primary);
+    color: white;
+}
+
+.task-name {
+    min-width: 0;
+}
+
+.task-name strong {
+    display: block;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.task-name small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.task-detail {
+    min-height: 350px;
+}
+
+.detail-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+}
+
+.detail-heading h2 {
+    margin: 7px 0;
+}
+
+.task-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 17px 0;
+}
+
+.status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: capitalize;
+    background: #fff7e8;
+    color: var(--amber);
+}
+
+.status.completed {
+    background: #e9f8f1;
+    color: var(--green);
+}
+
+.status.failed,
+.status.blocked {
+    background: #fff0f2;
+    color: var(--red);
+}
+
+.result-box {
+    background: #f8f9fc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 15px;
+}
+
+.result-box h4 {
+    margin: 0 0 10px;
+    font-size: 11px;
+}
+
+.result-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #56617a;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 13px;
+}
+
+.meta-chip {
+    background: #f0f1f6;
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.task-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 35px 15px;
+    font-size: 12px;
+}
+
+.toast {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #202945;
+    color: white;
+    padding: 14px 18px;
+    border-radius: 10px;
+    z-index: 100;
+    font-size: 12px;
+    max-width: 90vw;
+}
+
+.toast.show {
+    display: block;
+}
+
+@media(max-width:1000px) {
+    .create-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:750px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: relative;
+        height: auto;
+        min-height: 0;
+    }
+
+    .history-list {
+        max-height: 180px;
+    }
+
+    .main {
+        padding: 20px 13px;
+    }
+
+    .header h1 {
+        font-size: 24px;
+    }
+
+    .metrics {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .task-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .task-sidebar {
+        order: 2;
+    }
+
+    .task-detail {
+        order: 1;
+    }
+
+    .detail-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- LEFT SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="logo">M+</div>
+        <div>
+            <h2>Mind+</h2>
+            <small>AI WORKFLOW STUDIO</small>
+        </div>
+    </div>
+
+    <div class="section-label">WORKSPACE</div>
+
+    <button class="nav-button active" id="navCreate"
+        onclick="showCreate()">
+        ✦ &nbsp; Create Workflow
+    </button>
+
+    <button class="nav-button" id="navHistory"
+        onclick="focusHistory()">
+        ◷ &nbsp; Workflow History
+    </button>
+
+    <div class="history-heading">
+        <span>RECENT WORKFLOWS</span>
+        <button class="btn outline" onclick="loadHistory()">↻</button>
+    </div>
+
+    <div class="history-list" id="historyList">
+        <div class="empty">Loading history...</div>
+    </div>
+
+    <div class="sidebar-footer">
+        Mind+ AI Workflow Management System
+        <br><br>
+        <span id="backendLabel">Connecting to server...</span>
+    </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+<header class="header">
+    <div>
+        <div class="eyebrow">YOUR PERSONAL WORKFLOW ASSISTANT</div>
+        <h1 id="pageTitle">Turn your goals into action.</h1>
+        <p id="pageSubtitle">
+            Describe your goal and let Mind+ organize it into tasks.
+        </p>
+    </div>
+
+    <button class="btn secondary" onclick="loadHistory()">
+        ↻ Refresh
+    </button>
+</header>
+
+<!-- CREATE WORKFLOW SECTION -->
+
+<section id="createView">
+
+<div class="create-grid">
+
+    <div class="panel">
+        <h2>Create a Workflow</h2>
+
+        <p class="description">
+            Enter your goal. Mind+ will organize it into manageable tasks.
+        </p>
+
+        <form id="workflowForm">
+
+            <label for="goalInput">
+                What would you like to accomplish?
+            </label>
+
+            <textarea id="goalInput"
+                maxlength="5000"
+                required
+                placeholder="Example: Summarize my project report and prepare a presentation outline.">
+            </textarea>
+
+            <label for="documentInput">
+                Upload PDF or TXT Document (Optional)
+            </label>
+
+            <div class="file-box">
+                <input type="file" id="documentInput"
+                    accept=".pdf,.txt">
+            </div>
+
+            <p class="hint">
+                Maximum document size: 10 MB. Scanned PDFs require OCR.
+            </p>
+
+            <button class="btn primary create-button"
+                id="createBtn" type="submit">
+                ✦ Create Workflow
+            </button>
+
+            <p class="hint" id="formNote">
+                Your workflow will be saved in the local database.
+            </p>
+
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Your Workspace</h2>
+
+        <p class="description">
+            Overview of your saved workflows.
+        </p>
+
+        <div class="stats">
+            <div class="stat">
+                <strong id="totalWorkflows">0</strong>
+                <span>Total Workflows</span>
+            </div>
+
+            <div class="stat">
+                <strong id="doneWorkflows">0</strong>
+                <span>Completed Workflows</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="recent-heading">
+    <h3>Workflow History</h3>
+
+    <div>
+        <button class="btn outline" onclick="loadHistory()">
+            ↻ Refresh
+        </button>
+
+        <button class="btn danger" onclick="clearHistory()">
+            Clear History
+        </button>
+    </div>
+</div>
+
+<div class="panel" id="recentHistory">
+    <div class="empty">No workflows available.</div>
+</div>
+
+</section>
+
+<!-- TASK WORKSPACE -->
+
+<section class="workspace" id="workspaceView">
+
+    <div class="metrics">
+
+        <div class="metric">
+            <span>TOTAL TASKS</span>
+            <strong id="metricTotal">0</strong>
+        </div>
+
+        <div class="metric">
+            <span>COMPLETED</span>
+            <strong id="metricDone">0</strong>
+        </div>
+
+        <div class="metric">
+            <span>PENDING</span>
+            <strong id="metricPending">0</strong>
+        </div>
+
+        <div class="metric">
+            <span>FAILED / BLOCKED</span>
+            <strong id="metricFailed">0</strong>
+        </div>
+
+    </div>
+
+    <div class="progress-panel">
+        <div class="progress-heading">
+            <span>Workflow Progress</span>
+            <span id="progressLabel">0% Complete</span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <div class="panel workflow-info">
+        <div class="eyebrow">CURRENT WORKFLOW</div>
+        <h2 id="workflowTitle">Workflow Title</h2>
+        <p class="description" id="workflowMeta"></p>
+
+        <button class="btn danger"
+            onclick="deleteCurrentWorkflow()">
+            Delete Workflow
+        </button>
+    </div>
+
+    <div class="task-layout">
+
+        <!-- TASK SIDEBAR -->
+
+        <div class="panel task-sidebar">
+
+            <div class="task-sidebar-heading">
+                <h3>My Tasks</h3>
+                <span class="task-count" id="taskCount">0 TASKS</span>
+            </div>
+
+            <div id="taskNavList">
+                <div class="empty">No tasks available.</div>
+            </div>
+
+        </div>
+
+        <!-- TASK DETAILS -->
+
+        <div class="panel task-detail" id="taskDetail">
+
+            <div class="empty">
+                Select a task to see its details.
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "";
+
+let workflows = [];
+let currentWorkflow = null;
+let currentWorkflowId = null;
+let currentTasks = [];
+let selectedTaskId = null;
+let toastTimer = null;
+
+const $ = id => document.getElementById(id);
+
+
+// SAFELY DISPLAY TEXT
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+// DATE FORMAT
+
+function prettyDate(value) {
+    if (!value) return "Date unavailable";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? value
+        : date.toLocaleString();
+}
+
+
+// STATUS DISPLAY
+
+function statusClass(status) {
+    const value = String(status || "pending").toLowerCase();
+
+    return ["completed", "pending", "failed", "blocked"].includes(value)
+        ? value
+        : "pending";
+}
+
+function statusBadge(status) {
+    return `<span class="status ${statusClass(status)}">
+        ${escapeHtml(status || "pending")}
+    </span>`;
+}
+
+
+// NOTIFICATION
+
+function showToast(message) {
+    const toast = $("toast");
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}
+
+
+// API CONNECTION
+
+async function api(url, options = {}) {
+    const response = await fetch(API + url, options);
+
+    let data = {};
+
+    try {
+        data = await response.json();
+    } catch (error) {
+        data = {};
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || data.message || "Server request failed"
+        );
+    }
+
+    return data;
+}
+
+
+// NAVIGATION
+
+function setNav(section) {
+    $("navCreate").classList.toggle(
+        "active", section === "create"
+    );
+
+    $("navHistory").classList.toggle(
+        "active", section === "history"
+    );
+}
+
+function showCreate() {
+    $("createView").style.display = "block";
+    $("workspaceView").classList.remove("visible");
+
+    $("pageTitle").textContent = "Turn your goals into action.";
+
+    $("pageSubtitle").textContent =
+        "Describe your goal and let Mind+ organize it into tasks.";
+
+    setNav("create");
+}
+
+function focusHistory() {
+    showCreate();
+
+    $("recentHistory").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+    setNav("history");
+}
+
+
+// HISTORY DISPLAY
+
+function renderHistory() {
+    const list = $("historyList");
+    const recent = $("recentHistory");
+
+    $("totalWorkflows").textContent = workflows.length;
+
+    $("doneWorkflows").textContent =
+        workflows.filter(w => w.status === "completed").length;
+
+    if (!workflows.length) {
+        list.innerHTML =
+            '<div class="empty">No saved workflows yet.</div>';
+
+        recent.innerHTML =
+            '<div class="empty">Your workflow history will appear here.</div>';
+
+        return;
+    }
+
+    list.innerHTML = workflows.map(workflow => `
+        <div class="history-item ${
+            workflow.id === currentWorkflowId ? "selected" : ""
+        }"
+        onclick="openWorkflow('${encodeURIComponent(workflow.id)}')">
+
+            <div class="history-title">
+                ${escapeHtml(workflow.goal)}
+            </div>
+
+            <div class="history-date">
+                ${escapeHtml(prettyDate(workflow.created_at))}
+            </div>
+
+        </div>
+    `).join("");
+
+
+    recent.innerHTML = workflows.map(workflow => `
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            flex-wrap:wrap;
+            padding:14px;
+            border:1px solid var(--border);
+            border-radius:12px;
+            margin-bottom:10px;
+        ">
+
+            <div style="min-width:150px;flex:1">
+                <strong style="font-size:13px">
+                    ${escapeHtml(workflow.goal)}
+                </strong>
+
+                <p class="hint">
+                    ${escapeHtml(prettyDate(workflow.created_at))}
+                </p>
+
+                ${statusBadge(workflow.status)}
+            </div>
+
+            <div style="display:flex;gap:7px">
+                <button class="btn secondary"
+                    onclick="openWorkflow('${encodeURIComponent(workflow.id)}')">
+                    Open
+                </button>
+
+                <button class="btn danger"
+                    onclick="deleteWorkflow('${encodeURIComponent(workflow.id)}',event)">
+                    Delete
+                </button>
+            </div>
+
+        </div>
+    `).join("");
+}
+
+
+// REFRESH HISTORY FROM DATABASE
+
+async function loadHistory() {
+    try {
+        const data = await api("/workflows");
+
+        workflows = Array.isArray(data.workflows)
+            ? data.workflows
+            : [];
+
+        renderHistory();
+
+        $("backendLabel").textContent = "● Backend connected";
+
+        if (
+            currentWorkflowId &&
+            !workflows.some(w => w.id === currentWorkflowId)
+        ) {
+            currentWorkflowId = null;
+            currentWorkflow = null;
+            currentTasks = [];
+            showCreate();
+        }
+
+        showToast("Workflow history refreshed.");
+
+    } catch (error) {
+        $("backendLabel").textContent = "Backend connection issue";
+
+        showToast("Refresh failed: " + error.message);
+    }
+}
+
+
+// UPLOAD DOCUMENT
+
+async function uploadSelectedDocument() {
+    const file = $("documentInput").files[0];
+
+    if (!file) return null;
+
+    if (file.size > 10 * 1024 * 1024) {
+        throw new Error("Maximum document size is 10 MB.");
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    return await api("/upload-document", {
+        method: "POST",
+        body: formData
+    });
+}
+
+
+// CREATE WORKFLOW
+
+$("workflowForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const goal = $("goalInput").value.trim();
+
+    if (!goal) {
+        showToast("Please enter a workflow goal.");
+        return;
+    }
+
+    const button = $("createBtn");
+
+    button.disabled = true;
+    button.textContent = "Creating workflow...";
+
+    $("formNote").textContent =
+        "Mind+ is planning and executing your tasks. Please wait.";
+
+    try {
+        const uploaded = await uploadSelectedDocument();
+
+        let url = "/create-workflow";
+
+        if (uploaded) {
+            url += "?document_id=" +
+                encodeURIComponent(uploaded.document_id);
+        }
+
+        const result = await api(url, {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                goal: goal
+            })
+        });
+
+        $("goalInput").value = "";
+        $("documentInput").value = "";
+
+        $("formNote").textContent =
+            "Workflow saved successfully.";
+
+        await loadHistory();
+
+        await openWorkflow(
+            encodeURIComponent(result.workflow_id),
+            false
+        );
+
+        showToast("Workflow created successfully.");
+
+    } catch (error) {
+        showToast(error.message);
+
+        $("formNote").textContent =
+            "Please check your input and try again.";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "✦ Create Workflow";
+    }
+});
+
+
+// OPEN SAVED WORKFLOW
+
+async function openWorkflow(encodedId, notify = true) {
+    const id = decodeURIComponent(encodedId);
+
+    try {
+        const data = await api(
+            "/workflows/" + encodeURIComponent(id)
+        );
+
+        currentWorkflowId = id;
+        currentWorkflow = data.workflow;
+        currentTasks = Array.isArray(data.tasks)
+            ? data.tasks
+            : [];
+
+        selectedTaskId = currentTasks.length
+            ? currentTasks[0].id
+            : null;
+
+        $("createView").style.display = "none";
+
+        $("workspaceView").classList.add("visible");
+
+        $("pageTitle").textContent = "Your Workflow";
+
+        $("pageSubtitle").textContent =
+            "Explore each task and review its execution result.";
+
+        setNav("history");
+
+        renderWorkflow();
+        renderHistory();
+
+        if (notify) {
+            showToast("Workflow opened.");
+        }
+
+    } catch (error) {
+        showToast("Could not open workflow: " + error.message);
+    }
+}
+
+
+// RENDER TASK DASHBOARD
+
+function renderWorkflow() {
+    if (!currentWorkflow) return;
+
+    $("workflowTitle").textContent = currentWorkflow.goal;
+
+    $("workflowMeta").textContent =
+        "Created " + prettyDate(currentWorkflow.created_at) +
+        " | " + currentWorkflow.status +
+        " | " + (currentWorkflow.ai_mode || "rules") + " mode";
+
+
+    const total = currentTasks.length;
+
+    const completed = currentTasks.filter(
+        task => task.status === "completed"
+    ).length;
+
+    const failed = currentTasks.filter(
+        task => ["failed", "blocked"].includes(task.status)
+    ).length;
+
+    const pending = total - completed - failed;
+
+    const percent = total
+        ? Math.round((completed / total) * 100)
+        : 0;
+
+
+    $("metricTotal").textContent = total;
+    $("metricDone").textContent = completed;
+    $("metricPending").textContent = pending;
+    $("metricFailed").textContent = failed;
+
+    $("progressLabel").textContent = percent + "% Complete";
+
+    $("progressFill").style.width = percent + "%";
+
+    $("taskCount").textContent = total + " TASKS";
+
+
+    $("taskNavList").innerHTML = currentTasks.map((task, index) => `
+        <button class="task-button ${
+            task.id === selectedTaskId ? "active" : ""
+        }"
+        onclick="selectTask('${task.id}')">
+
+            <span class="task-number">
+                ${String(index + 1).padStart(2, "0")}
+            </span>
+
+            <span class="task-name">
+                <strong>${escapeHtml(task.title)}</strong>
+
+                <small>
+                    ${escapeHtml(task.status || "pending")}
+                    | Priority ${escapeHtml(task.priority ?? "-")}
+                </small>
+            </span>
+
+        </button>
+    `).join("");
+
+    renderTaskDetail();
+}
+
+
+// SELECT TASK
+
+function selectTask(id) {
+    selectedTaskId = id;
+
+    renderWorkflow();
+}
+
+
+// TASK DETAILS
+
+function renderTaskDetail() {
+    const task = currentTasks.find(
+        item => item.id === selectedTaskId
+    );
+
+    if (!task) {
+        $("taskDetail").innerHTML =
+            '<div class="empty">Select a task from the sidebar.</div>';
+
+        return;
+    }
+
+    const index = currentTasks.findIndex(
+        item => item.id === task.id
+    ) + 1;
+
+    let dependencies = [];
+
+    try {
+        dependencies = Array.isArray(task.dependencies)
+            ? task.dependencies
+            : JSON.parse(task.dependencies || "[]");
+    } catch (error) {
+        dependencies = [];
+    }
+
+
+    const dependencyNames = dependencies.map(id => {
+        const dependency = currentTasks.find(
+            item => item.id === id
+        );
+
+        return dependency ? dependency.title : id;
+    });
+
+
+    $("taskDetail").innerHTML = `
+
+        <div class="detail-heading">
+            <div>
+                <div class="eyebrow">
+                    TASK ${String(index).padStart(2, "0")}
+                </div>
+
+                <h2>${escapeHtml(task.title)}</h2>
+            </div>
+
+            ${statusBadge(task.status)}
+        </div>
+
+        <p class="task-description">
+            ${escapeHtml(task.description || "No description available.")}
+        </p>
+
+        <div class="task-meta">
+
+            <span class="meta-chip">
+                Priority: ${escapeHtml(task.priority ?? "-")} / 5
+            </span>
+
+            <span class="meta-chip">
+                Status: ${escapeHtml(task.status || "pending")}
+            </span>
+
+            <span class="meta-chip">
+                Dependencies: ${dependencies.length}
+            </span>
+
+        </div>
+
+        <div class="result-box">
+            <h4>✦ EXECUTION RESULT</h4>
+
+            <div class="result-text">
+                ${escapeHtml(
+                    task.result || "No execution result available."
+                )}
+            </div>
+        </div>
+
+        ${dependencyNames.length ? `
+            <div class="result-box">
+                <h4>TASK DEPENDENCIES</h4>
+
+                <div class="result-text">
+                    ${dependencyNames.map(escapeHtml).join("\n")}
+                </div>
+            </div>
+        ` : ""}
+
+        <div class="task-navigation">
+
+            <button class="btn outline"
+                onclick="moveTask(-1)"
+                ${index === 1 ? "disabled" : ""}>
+                ← Previous Task
+            </button>
+
+            <button class="btn primary"
+                onclick="moveTask(1)"
+                ${index === currentTasks.length ? "disabled" : ""}>
+                Next Task →
+            </button>
+
+        </div>
+    `;
+}
+
+
+// PREVIOUS / NEXT TASK
+
+function moveTask(direction) {
+    const index = currentTasks.findIndex(
+        task => task.id === selectedTaskId
+    );
+
+    const nextTask = currentTasks[index + direction];
+
+    if (nextTask) {
+        selectTask(nextTask.id);
+    }
+}
+
+
+// DELETE ONE WORKFLOW
+
+async function deleteWorkflow(encodedId, event) {
+    if (event) event.stopPropagation();
+
+    const id = decodeURIComponent(encodedId);
+
+    if (!confirm(
+        "Are you sure you want to delete this workflow and its tasks?"
+    )) {
+        return;
+    }
+
+    try {
+        await api("/workflows/" + encodeURIComponent(id), {
+            method: "DELETE"
+        });
+
+        if (currentWorkflowId === id) {
+            currentWorkflowId = null;
+            currentWorkflow = null;
+            currentTasks = [];
+
+            showCreate();
+        }
+
+        await loadHistory();
+
+        showToast("Workflow deleted successfully.");
+
+    } catch (error) {
+        showToast("Delete failed: " + error.message);
+    }
+}
+
+
+// DELETE CURRENT WORKFLOW
+
+function deleteCurrentWorkflow() {
+    if (!currentWorkflowId) return;
+
+    deleteWorkflow(
+        encodeURIComponent(currentWorkflowId)
+    );
+}
+
+
+// CLEAR ALL HISTORY
+
+async function clearHistory() {
+    if (!workflows.length) {
+        showToast("No workflow history available.");
+        return;
+    }
+
+    if (!confirm(
+        "Delete ALL saved workflows and their tasks? This cannot be undone."
+    )) {
+        return;
+    }
+
+    try {
+        await api("/workflows", {
+            method: "DELETE"
+        });
+
+        currentWorkflowId = null;
+        currentWorkflow = null;
+        currentTasks = [];
+
+        showCreate();
+
+        await loadHistory();
+
+        showToast("All workflow history deleted.");
+
+    } catch (error) {
+        showToast("Could not clear history: " + error.message);
+    }
+}
+
+
+// LOAD SAVED HISTORY WHEN PAGE OPENS
+
+loadHistory();
+
+</script>
+
+
+</body>
+</html>
